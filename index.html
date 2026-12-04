@@ -1,0 +1,663 @@
+<title>Tulis Huruf Hijaiyah</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&family=Noto+Naskh+Arabic:wght@700&display=swap">
+<style>
+/* Satu tema: papan tulis putih di kelas. Huruf = jalur tebal; anak menarik jari mengikuti panah dari angka 1. */
+:root {
+  --bg: #ffe9c7;
+  --bg-2: #ffd9a0;
+  --ink: #1d3557;
+  --ink-soft: #4f6485;
+  --card: #fffdf6;
+  --coral: #ff7a59;
+  --gold: #ffc93d;
+  --good: #1f9254;
+  --bad: #d64545;
+  --track: #d5e0eb;
+  --arrow: #ff8a3d;
+  --f-display: "Baloo 2", "Nunito", system-ui, sans-serif;
+  --f-body: "Nunito", system-ui, sans-serif;
+  --f-arab: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", serif;
+  color-scheme: light;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); overflow: hidden; -webkit-tap-highlight-color: transparent; user-select: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .chip input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+.ar { font-family: var(--f-arab); direction: rtl; }
+
+.stage { position: relative; height: 100%; overflow: hidden; touch-action: manipulation;
+  background: radial-gradient(circle at 20% 10%, #fff3dd 0 18%, transparent 19%), radial-gradient(circle at 85% 90%, #ffe0b0 0 22%, transparent 23%), linear-gradient(var(--bg), var(--bg-2)); }
+
+/* ---------- HUD ---------- */
+.hud { position: absolute; left: 0; right: 0; top: 0; z-index: 6; display: flex; align-items: center; gap: 10px;
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); }
+.icon-btn { width: 50px; height: 50px; border-radius: 50%; border: 0; background: var(--card); display: grid; place-items: center; box-shadow: 0 4px 0 rgba(29, 53, 87, .2); flex: none; }
+.icon-btn svg { width: 24px; height: 24px; }
+.target { margin-inline: auto; display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 22px; padding: 6px 8px 6px 8px; box-shadow: 0 5px 0 rgba(29, 53, 87, .18); min-width: 0; }
+.t-glyph { font-family: var(--f-arab); font-weight: 700; font-size: 2.3rem; line-height: 1; width: 56px; height: 56px; display: grid; place-items: center; background: #fff0c2; border-radius: 16px; padding-top: .12em; box-sizing: border-box; }
+.t-text { display: grid; min-width: 0; }
+.t-label { font-size: .74rem; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+.t-name { font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; line-height: 1.1; }
+.say { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--coral); color: #fff; display: grid; place-items: center; flex: none; }
+.say svg { width: 24px; height: 24px; }
+.logo-hud { width: 50px; height: 50px; border-radius: 12px; flex: none; box-shadow: 0 4px 0 rgba(29, 53, 87, .2); background: #fff; }
+.side { display: flex; gap: 8px; align-items: center; }
+.count { font-family: var(--f-display); font-weight: 800; font-size: 1.1rem; background: var(--card); border-radius: 16px; padding: 8px 12px; box-shadow: 0 4px 0 rgba(29, 53, 87, .18); font-variant-numeric: tabular-nums; }
+
+/* ---------- Papan ---------- */
+.play { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 78px max(12px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); box-sizing: border-box; }
+.board { position: relative; width: min(94vw, 560px, calc(100dvh - 190px)); aspect-ratio: 1; background: #fff; border-radius: 28px; border: 8px solid #8ec5e8;
+  box-shadow: 0 10px 0 rgba(29, 53, 87, .18), inset 0 0 0 4px #e8f4fb; box-sizing: border-box; touch-action: none; }
+.board svg { width: 100%; height: 100%; display: block; touch-action: none; }
+.board .msg { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); font-weight: 800; color: var(--ink-soft); font-size: .95rem; white-space: nowrap; pointer-events: none; }
+.tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.btn { border: 0; border-radius: 999px; padding: 13px 32px; font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; background: var(--coral); color: #fff; box-shadow: 0 6px 0 #c9553a; transition: transform .1s, box-shadow .1s, opacity .2s; display: inline-flex; align-items: center; gap: 8px; }
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c9553a; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.alt { background: #fff; color: var(--ink); box-shadow: 0 6px 0 #c4d3e0; border: 2px solid #dbe6ef; }
+.btn.small { padding: 9px 20px; font-size: 1.05rem; }
+.btn svg { width: 20px; height: 20px; }
+
+/* Lapisan SVG huruf */
+.trk-out { fill: none; stroke: var(--track); stroke-linecap: round; stroke-linejoin: round; }
+.trk-in { fill: none; stroke: #f6f9fc; stroke-linecap: round; stroke-linejoin: round; }
+.fill { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.demo { fill: none; stroke: #b8d8f0; stroke-linecap: round; stroke-linejoin: round; }
+.chev { fill: none; stroke: var(--arrow); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.num circle { fill: var(--coral); stroke: #fff; stroke-width: 3; }
+.num text { fill: #fff; font: 800 15px var(--f-display); text-anchor: middle; dominant-baseline: central; }
+.num.later { opacity: .45; }
+.num.now circle { animation: ping 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ping { 50% { transform: scale(1.25); } }
+.pen { fill: #fff; stroke: var(--ink); stroke-width: 4; }
+.done-glow { animation: doneGlow .9s ease-out; transform-origin: 150px 150px; }
+@keyframes doneGlow { 40% { transform: scale(1.06); } }
+
+/* ---------- Layar & panel ---------- */
+.overlay { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; overflow-y: auto;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(120, 72, 20, .25); box-sizing: border-box; }
+.overlay.clear { background: none; pointer-events: none; }
+.panel { width: min(640px, 100%); background: var(--card); border-radius: 28px; padding: 24px clamp(18px, 4vw, 36px) 28px; box-shadow: 0 10px 0 rgba(120, 72, 20, .25); display: grid; gap: 16px; justify-items: center; text-align: center; box-sizing: border-box; }
+.logo-top { width: 78px; height: 78px; border-radius: 18px; box-shadow: 0 4px 0 rgba(29, 53, 87, .15); }
+.title { font-family: var(--f-display); font-weight: 800; font-size: clamp(2.2rem, 7vw, 3.3rem); line-height: 1; margin: 0; text-wrap: balance; }
+.title em { font-style: normal; color: var(--coral); }
+.title .ar { display: block; font-size: .5em; color: var(--ink-soft); margin-top: 10px; }
+.lead { margin: 0; font-size: 1.05rem; color: var(--ink-soft); font-weight: 700; text-wrap: balance; max-width: 46ch; }
+fieldset { border: 0; margin: 0; padding: 0; width: 100%; }
+legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; padding: 0; margin: 0 auto 8px; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip > span { display: grid; gap: 2px; padding: 9px 14px; border-radius: 16px; background: #fff3dd; border: 3px solid transparent; font-weight: 800; min-width: 92px; cursor: pointer; transition: transform .12s; }
+.chip > span small { font-family: var(--f-arab); font-size: .95rem; font-weight: 700; color: var(--ink-soft); direction: rtl; }
+.chip > span small.lt { font-family: var(--f-body); direction: ltr; font-size: .78rem; }
+.chip input:checked + span { background: #fff0c2; border-color: var(--gold); transform: translateY(-2px); }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.foot { font-size: .82rem; color: var(--ink-soft); margin: 0; }
+.stars { display: flex; gap: 6px; justify-content: center; }
+.stars svg { width: 46px; height: 46px; }
+.stars.mini svg { width: 16px; height: 16px; }
+.stars .on path { fill: var(--gold); stroke: #d9a200; }
+.stars path { fill: #e4e9ef; stroke: #c9d2dc; stroke-width: 1.4; }
+.book { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.page { background: #fff; border: 3px solid #e6eef5; border-radius: 16px; padding: 6px 4px 8px; display: grid; justify-items: center; gap: 2px; }
+.page svg { width: 70px; height: 70px; }
+.page b { font-family: var(--f-display); font-size: .9rem; }
+
+.banner { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.6rem, 6vw, 2.6rem); color: #fff; text-shadow: 0 3px 0 rgba(29, 53, 87, .45); background: rgba(29, 53, 87, .35); padding: 10px 26px; border-radius: 24px; animation: bannerIn .35s ease-out; text-align: center; }
+@keyframes bannerIn { from { transform: scale(.6); opacity: 0; } }
+.toast { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); z-index: 7; background: var(--card); border-radius: 18px; padding: 10px 18px; font-weight: 800; font-size: 1.05rem; box-shadow: 0 5px 0 rgba(29, 53, 87, .2); max-width: calc(100% - 32px); text-align: center; box-sizing: border-box; animation: bannerIn .25s ease-out; }
+.toast.good { color: var(--good); }
+.toast.bad { color: var(--bad); }
+
+/* Pratinjau semua huruf (index.html#semua) untuk guru */
+.preview { position: absolute; inset: 0; overflow: auto; z-index: 20; background: #fff; padding: 16px; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; align-content: start; }
+.preview figure { margin: 0; border: 2px solid #e6eef5; border-radius: 14px; text-align: center; padding: 6px; }
+.preview svg { width: 100%; aspect-ratio: 1; }
+.preview figcaption { font-weight: 800; }
+.preview figcaption .ar { font-size: 1.5rem; margin-left: 6px; }
+
+@media (max-width: 620px) {
+  .hud { flex-wrap: wrap; gap: 8px; }
+  .target { order: 3; flex-basis: 100%; justify-content: center; margin: 0; padding-block: 4px; }
+  .t-glyph { width: 46px; height: 46px; font-size: 1.9rem; }
+  .icon-btn, .logo-hud { width: 44px; height: 44px; }
+  .hud > .side:last-of-type { margin-left: auto; }
+  .play { padding-top: 138px; }
+  .toast { top: 142px; }
+  .board { width: min(94vw, calc(100dvh - 240px)); }
+}
+@media (max-height: 520px) and (min-width: 621px) {
+  .play { flex-direction: row; padding-top: 70px; }
+  .tools { flex-direction: column; }
+  .board { width: calc(100dvh - 90px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .num.now circle, .done-glow { animation: none; }
+}
+</style>
+
+<div class="stage" id="stage">
+  <!-- HUD -->
+  <div class="hud" id="hud" hidden>
+    <div class="side">
+      <button class="icon-btn" id="pauseBtn" type="button" aria-label="Jeda">
+        <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="#1d3557"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="#1d3557"/></svg>
+      </button>
+    </div>
+    <div class="target">
+      <div class="t-glyph ar" id="tGlyph">ب</div>
+      <div class="t-text"><span class="t-label">Ayo tulis huruf</span><span class="t-name" id="tName">Ba</span></div>
+      <button class="say" id="sayBtn" type="button" aria-label="Dengarkan">
+        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="side">
+      <span class="count" id="count" aria-live="polite">1/7</span>
+      <button class="icon-btn" id="muteBtn" type="button" aria-label="Matikan suara" aria-pressed="false"></button>
+      <img class="logo-hud" src="logo.png" alt="Logo PAUD KB TAUD SaQu Zidna Ilma">
+    </div>
+  </div>
+
+  <!-- Permainan -->
+  <main class="play" id="play" hidden>
+    <div class="board" id="board">
+      <svg id="svg" viewBox="0 0 300 300" role="img" aria-label="Papan menulis huruf"></svg>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="tools">
+      <button class="btn alt small" id="demoBtn" type="button">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#1d3557"/></svg>Lihat Contoh</button>
+      <button class="btn alt small" id="resetBtn" type="button">
+        <svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5" fill="none" stroke="#1d3557" stroke-width="2.6" stroke-linecap="round"/><path d="M6 3v5h5" fill="none" stroke="#1d3557" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Ulangi</button>
+      <button class="btn small" id="nextBtn" type="button" hidden>Lanjut</button>
+    </div>
+  </main>
+
+  <!-- Menu -->
+  <div class="overlay" id="menu">
+    <form class="panel" id="menuForm">
+      <img class="logo-top" src="logo.png" alt="Logo PAUD KB TAUD SaQu Zidna Ilma">
+      <h1 class="title">Tulis <em>Huruf</em><span class="ar">كِتَابَةُ الحُرُوف</span></h1>
+      <p class="lead">Mulai dari angka 1, lalu tarik jarimu mengikuti panah sampai jalurnya penuh warna. Jangan lupa titiknya!</p>
+      <fieldset>
+        <legend>Pilih huruf</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="group" value="g1" checked><span>Alif – Kha<small>ا ب ت ث ج ح خ</small></span></label>
+          <label class="chip"><input type="radio" name="group" value="g2"><span>Dal – Dhad<small>د ذ ر ز س ش ص ض</small></span></label>
+          <label class="chip"><input type="radio" name="group" value="g3"><span>Tha – Qaf<small>ط ظ ع غ ف ق</small></span></label>
+          <label class="chip"><input type="radio" name="group" value="g4"><span>Kaf – Ya<small>ك ل م ن و ه ء ي</small></span></label>
+          <label class="chip"><input type="radio" name="group" value="acak"><span>Acak<small class="lt">6 huruf campur</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Contoh menulis</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="demo" value="on" checked><span>Tampilkan<small class="lt">contoh jalan sendiri dulu</small></span></label>
+          <label class="chip"><input type="radio" name="demo" value="off"><span>Langsung Tulis<small class="lt">contoh lewat tombol</small></span></label>
+        </div>
+      </fieldset>
+      <button class="btn" type="submit">Ayo Menulis!</button>
+      <p class="foot">PAUD KB TAUD SaQu Zidna Ilma · Mengenal Huruf Hijaiyah</p>
+    </form>
+  </div>
+
+  <div class="overlay clear" id="bannerWrap" hidden><div class="banner" id="banner"></div></div>
+
+  <div class="overlay" id="pauseOv" hidden>
+    <div class="panel">
+      <img class="logo-top" src="logo.png" alt="Logo PAUD KB TAUD SaQu Zidna Ilma">
+      <h2 class="title" style="font-size:2.2rem">Istirahat dulu</h2>
+      <div class="row">
+        <button class="btn" id="resumeBtn" type="button">Lanjut</button>
+        <button class="btn alt" id="menuBtn" type="button">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="endOv" hidden>
+    <div class="panel">
+      <img class="logo-top" src="logo.png" alt="Logo PAUD KB TAUD SaQu Zidna Ilma">
+      <h2 class="title" style="font-size:clamp(2rem,6vw,2.8rem)">Masya Allah,<br><em>tulisanmu bagus!</em></h2>
+      <div class="stars" id="stars" aria-label="Bintang"></div>
+      <p class="lead" id="endMsg"></p>
+      <div class="book" id="book" aria-label="Buku tulis huruf"></div>
+      <div class="row">
+        <button class="btn" id="againBtn" type="button">Main Lagi</button>
+        <button class="btn alt" id="toMenuBtn" type="button">Ganti Pilihan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap"></div>
+</div>
+
+<script>
+(() => {
+  /* ---------- Bentuk huruf ----------
+     Kotak 300×300, garis dasar di y≈196. Setiap huruf = daftar goresan, urut sesuai cara menulis.
+     Teks "M…" = jalur yang ditarik (arah dari titik awal). [x, y] = titik yang cukup diketuk. */
+  const BA = 'M250 125 C256 170 240 196 200 196 L100 196 C70 196 50 184 48 150';
+  const JIM = 'M95 74 C130 60 172 60 206 78 C150 96 92 126 92 180 C92 236 150 258 222 246';
+  const DAL = 'M128 82 C152 106 186 134 188 164 C190 190 168 196 104 196';
+  const RA = 'M196 116 C204 162 190 216 98 248';
+  const SIN = 'M268 118 C268 160 262 176 246 176 C228 176 222 160 222 128 C222 162 216 176 199 176 C182 176 176 160 176 128 C176 200 156 240 112 240 C70 240 46 214 44 172';
+  const SHAD = 'M182 172 C170 120 240 104 272 130 C296 152 262 174 186 172 C166 172 160 160 156 136 C156 205 135 242 95 242 C58 242 36 216 34 176';
+  const THA = 'M112 198 C118 120 228 108 258 156 C276 190 228 198 112 198';
+  const AIN = 'M212 70 C172 52 124 66 128 100 C132 130 180 134 214 120 C150 136 96 160 96 200 C96 246 150 266 226 254';
+  const FA = 'M222 160 C188 160 182 112 214 104 C246 96 262 130 256 166 C252 192 230 200 190 200 L90 200 C64 200 46 188 44 160';
+  const QAF = 'M212 150 C178 150 172 102 204 94 C236 86 252 120 246 158 C240 226 190 250 136 248 C86 246 60 218 60 180';
+
+  // [huruf, nama, nama Arab, file rekaman, goresan]
+  const LETTERS = [
+    ['ا','Alif','ألف','alif',['M150 50 C147 110 147 160 152 215']],
+    ['ب','Ba','باء','ba',[BA,[150,236]]],
+    ['ت','Ta','تاء','ta',[BA,[168,150],[132,150]]],
+    ['ث','Tsa','ثاء','tsa',[BA,[170,156],[130,156],[150,122]]],
+    ['ج','Jim','جيم','jim',[JIM,[150,184]]],
+    ['ح','Ḥa','حاء','hha',[JIM]],
+    ['خ','Kha','خاء','kha',[JIM,[150,34]]],
+    ['د','Dal','دال','dal',[DAL]],
+    ['ذ','Dzal','ذال','dzal',[DAL,[140,46]]],
+    ['ر','Ra','راء','ra',[RA]],
+    ['ز','Zai','زاي','zai',[RA,[196,80]]],
+    ['س','Sin','سين','sin',[SIN]],
+    ['ش','Syin','شين','syin',[SIN,[246,88],[199,88],[222,56]]],
+    ['ص','Shad','صاد','shad',[SHAD]],
+    ['ض','Dhad','ضاد','dhad',[SHAD,[232,76]]],
+    ['ط','Tha','طاء','tha',[THA,'M128 40 L128 190']],
+    ['ظ','Zha','ظاء','zha',[THA,'M128 40 L128 190',[190,80]]],
+    ['ع','‘Ain','عين','ain',[AIN]],
+    ['غ','Ghain','غين','ghain',[AIN,[170,28]]],
+    ['ف','Fa','فاء','fa',[FA,[214,62]]],
+    ['ق','Qaf','قاف','qaf',[QAF,[228,52],[192,52]]],
+    ['ك','Kaf','كاف','kaf',['M90 50 L90 172 C90 194 104 200 132 200 L222 200 C248 200 260 186 262 160','M150 138 C160 122 174 150 186 132']],
+    ['ل','Lam','لام','lam',['M205 45 L205 172 C205 222 165 238 128 238 C88 238 66 212 66 178']],
+    ['م','Mim','ميم','mim',['M140 178 C122 140 156 108 188 124 C218 140 208 182 160 182 L138 182 C122 182 116 196 116 262']],
+    ['ن','Nun','نون','nun',['M238 138 C244 200 212 236 156 236 C100 236 74 206 74 160',[156,126]]],
+    ['و','Wau','واو','wau',['M196 176 C156 176 150 118 186 110 C222 102 236 148 222 186 C208 224 168 248 104 256']],
+    ['ه','Ha','هاء','ha',['M168 56 C100 88 76 170 106 206 C134 238 218 230 230 180 C242 134 206 108 170 120 C144 130 146 170 184 180']],
+    ['ء','Hamzah','همزة','hamzah',['M200 108 C160 82 116 104 128 136 C140 162 184 156 204 146 L104 196']],
+    ['ي','Ya','ياء','ya',['M228 100 C186 86 162 124 196 146 C234 168 220 212 158 216 C108 220 70 202 60 168',[190,262],[146,262]]]
+  ].map(([g, n, a, f, s]) => ({ g, n, a, f, s }));
+  const GROUPS = { g1: 'ا ب ت ث ج ح خ', g2: 'د ذ ر ز س ش ص ض', g3: 'ط ظ ع غ ف ق', g4: 'ك ل م ن و ه ء ي' };
+  const COLORS = ['#2f7fe0', '#ff6b4a', '#22a55a', '#9b5de5', '#f15bb5', '#f4a300'];
+  const PRAISE = ['Masya Allah, rapi!', 'Pintar sekali!', 'Barakallah, bagus!', 'Hebat, tulisanmu indah!', 'Alhamdulillah, selesai!'];
+  const STAR_PATH = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z';
+  const W_OUT = 46, W_IN = 38, W_FILL = 30, DOT_R = 15, STEP = 3, TOL = 30, LOOK = 16;
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = id => document.getElementById(id);
+  const svg = $('svg');
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; };
+
+  const S = { muted: false, paused: false, busy: false, demoing: false, opts: { group: 'g1', demo: 'on' }, list: [], li: 0, si: 0, idx: 0, drag: false, offs: 0, offNow: false, color: COLORS[0], results: [], strokes: [] };
+
+  /* ---------- suara ---------- */
+  let ac;
+  function actx() {
+    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); }
+    if (ac && ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(f, dur, type = 'sine', vol = .2, when = 0, slide) {
+    const a = actx(); if (!a || S.muted) return;
+    const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .03);
+  }
+  const sfx = {
+    tick: () => tone(900, .05, 'triangle', .06),
+    stroke: () => { tone(660, .12, 'sine', .16); tone(880, .18, 'sine', .14, .1); },
+    dot: () => tone(1050, .12, 'sine', .16, 0, 1400),
+    bad: () => tone(240, .3, 'sine', .14, 0, 170),
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .16, i * .12))
+  };
+  let voices = [];
+  const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (e) {} };
+  if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  const clips = {}; let cur = null;
+  function stopVoice() { if (cur) { cur.pause(); cur = null; } try { speechSynthesis.cancel(); } catch (e) {} }
+  // Rekaman suara guru (audio/<nama>.mp3); suara bawaan perangkat hanya cadangan.
+  function say(L) {
+    if (S.muted) return;
+    stopVoice();
+    const a = clips[L.f] || (clips[L.f] = new Audio('audio/' + L.f + '.mp3'));
+    try { a.currentTime = 0; } catch (e) {}
+    cur = a;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { if (cur === a) tts(L); });
+  }
+  function tts(L) {
+    if (S.muted || !('speechSynthesis' in window)) return;
+    try {
+      const ar = voices.find(v => /^ar/i.test(v.lang));
+      const u = new SpeechSynthesisUtterance(ar ? L.a : 'Huruf ' + L.n.replace('‘', ''));
+      if (ar) { u.voice = ar; u.lang = ar.lang; } else u.lang = 'id-ID';
+      u.rate = .75; speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function drawMute() {
+    $('muteBtn').innerHTML = S.muted
+      ? '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#1d3557"/><path d="M16 9l5 6M21 9l-5 6" stroke="#d64545" stroke-width="2.2" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#1d3557"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#1d3557" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+    $('muteBtn').setAttribute('aria-pressed', S.muted);
+    $('muteBtn').setAttribute('aria-label', S.muted ? 'Nyalakan suara' : 'Matikan suara');
+  }
+
+  /* ---------- pesan ---------- */
+  let toastT;
+  function toast(text, kind = '') {
+    const w = $('toastWrap'); w.innerHTML = '';
+    const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = text; t.setAttribute('role', 'status');
+    w.append(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2200);
+  }
+  async function banner(text, ms = 1300) {
+    $('banner').textContent = text; $('bannerWrap').hidden = false;
+    await wait(ms); $('bannerWrap').hidden = true;
+  }
+
+  /* ---------- geometri goresan ---------- */
+  const measurer = el('svg', { width: 0, height: 0, style: 'position:absolute;width:0;height:0;overflow:hidden' });
+  document.body.append(measurer);
+  function build(L) {
+    return L.s.map(s => {
+      if (Array.isArray(s)) return { dot: true, c: { x: s[0], y: s[1] } };
+      const p = el('path', { d: s }, measurer);
+      const len = p.getTotalLength(), pts = [];
+      for (let l = 0; l < len; l += STEP) { const q = p.getPointAtLength(l); pts.push({ x: q.x, y: q.y, l }); }
+      const e = p.getPointAtLength(len); pts.push({ x: e.x, y: e.y, l: len });
+      p.remove();
+      return { d: s, len, pts };
+    });
+  }
+
+  // Gambar satu huruf ke dalam <svg>. Dipakai di papan, buku hasil, dan pratinjau.
+  function drawLetter(target, strokes, opts = {}) {
+    target.innerHTML = '';
+    const gTrack = el('g', {}, target), gFill = el('g', {}, target), gTop = el('g', {}, target);
+    strokes.forEach(st => {
+      if (st.dot) {
+        el('circle', { cx: st.c.x, cy: st.c.y, r: W_OUT / 2, fill: 'var(--track)' }, gTrack);
+        el('circle', { cx: st.c.x, cy: st.c.y, r: W_IN / 2, fill: '#f6f9fc' }, gTrack);
+      } else {
+        el('path', { d: st.d, class: 'trk-out', 'stroke-width': W_OUT }, gTrack);
+        el('path', { d: st.d, class: 'trk-in', 'stroke-width': W_IN }, gTrack);
+      }
+    });
+    if (opts.filled) strokes.forEach(st => fillStroke(gFill, st, opts.filled, 1));
+    if (opts.numbers) strokes.forEach((st, i) => number(gTop, st, i + 1, 'later'));
+    if (opts.arrows) strokes.forEach(st => { if (!st.dot) chevrons(gTop, st, 0); });
+    return { gTrack, gFill, gTop };
+  }
+  function fillStroke(g, st, color, frac) {
+    if (st.dot) return el('circle', { cx: st.c.x, cy: st.c.y, r: frac ? DOT_R : 0, fill: color }, g);
+    return el('path', { d: st.d, class: 'fill', stroke: color, 'stroke-width': W_FILL, 'stroke-dasharray': `${st.len * frac} ${st.len + 10}` }, g);
+  }
+  function number(g, st, n, cls) {
+    const p = st.dot ? st.c : st.pts[0];
+    const ng = el('g', { class: 'num ' + cls, transform: `translate(${p.x} ${p.y})` }, g);
+    el('circle', { r: 13 }, ng);
+    const t = el('text', {}, ng); t.textContent = n;
+    return ng;
+  }
+  function chevrons(g, st, fromLen) {
+    for (let l = Math.max(18, fromLen + 16); l < st.len - 8; l += 20) {
+      const i = Math.min(st.pts.length - 2, Math.round(l / STEP));
+      const a = st.pts[i], b = st.pts[i + 1];
+      const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+      el('path', { d: 'M-4 -6 L3 0 L-4 6', class: 'chev', transform: `translate(${a.x} ${a.y}) rotate(${ang})` }, g);
+    }
+  }
+
+  /* ---------- papan ---------- */
+  let layers, fills = [], pen;
+  function setupLetter() {
+    const L = S.list[S.li];
+    S.strokes = build(L); S.si = 0; S.idx = 0; S.offs = 0; S.drag = false; S.busy = false;
+    S.color = COLORS[S.li % COLORS.length];
+    $('tGlyph').textContent = L.g; $('tName').textContent = L.n;
+    $('count').textContent = `${S.li + 1}/${S.list.length}`;
+    $('nextBtn').hidden = true; $('resetBtn').disabled = false; $('demoBtn').disabled = false;
+    layers = drawLetter(svg, S.strokes);
+    fills = S.strokes.map(st => fillStroke(layers.gFill, st, S.color, 0));
+    svg.setAttribute('aria-label', 'Papan menulis huruf ' + L.n.replace('‘', ''));
+    refresh();
+  }
+  function refresh() {
+    const g = layers.gTop; g.innerHTML = '';
+    S.strokes.forEach((st, i) => { if (i > S.si) number(g, st, i + 1, 'later'); });
+    const st = S.strokes[S.si];
+    pen = null;
+    if (!st) { $('msg').textContent = ''; return; }
+    if (st.dot) {
+      $('msg').textContent = 'Ketuk titiknya';
+    } else {
+      chevrons(g, st, S.idx * STEP);
+      $('msg').textContent = S.idx ? 'Terus ikuti panahnya' : 'Mulai dari angka ' + (S.si + 1);
+    }
+    number(g, st, S.si + 1, 'now');
+    if (!st.dot && S.idx) { const p = st.pts[S.idx]; pen = el('circle', { cx: p.x, cy: p.y, r: 11, class: 'pen' }, g); }
+  }
+  function setProgress(i) {
+    const st = S.strokes[S.si];
+    S.idx = i;
+    fills[S.si].setAttribute('stroke-dasharray', `${st.pts[i].l} ${st.len + 10}`);
+  }
+
+  function toSvg(e) {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const m = svg.getScreenCTM(); if (!m) return { x: -999, y: -999 };
+    const q = p.matrixTransform(m.inverse()); return { x: q.x, y: q.y };
+  }
+
+  svg.addEventListener('pointerdown', e => {
+    if (S.busy || S.paused) return;
+    actx();
+    if (S.demoing) { stopDemo(); }
+    const st = S.strokes[S.si]; if (!st) return;
+    const p = toSvg(e);
+    if (st.dot) {
+      if (dist(p, st.c) < TOL + 6) completeStroke();
+      else nudge('Ketuk titik yang ada angkanya ya!');
+      return;
+    }
+    const head = st.pts[S.idx];
+    if (dist(p, head) > TOL + 10) { nudge(S.idx ? 'Lanjutkan dari bulatan putih ya!' : 'Mulai dari angka ' + (S.si + 1) + ' ya!'); return; }
+    S.drag = true; S.offNow = false;
+    try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+    advance(p);
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!S.drag) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of (evs.length ? evs : [e])) { if (!S.drag) break; advance(toSvg(ev)); }
+  });
+  const end = () => { if (S.drag) { S.drag = false; refresh(); } };
+  svg.addEventListener('pointerup', end);
+  svg.addEventListener('pointercancel', end);
+
+  function advance(p) {
+    const st = S.strokes[S.si]; if (!st || st.dot) return;
+    let best = -1, near = Infinity;
+    const to = Math.min(st.pts.length - 1, S.idx + LOOK);
+    for (let i = S.idx; i <= to; i++) {
+      const d = dist(st.pts[i], p);
+      near = Math.min(near, d);
+      if (d < TOL) best = i;
+    }
+    if (best > S.idx) {
+      const before = Math.floor(S.idx * STEP / 30);
+      setProgress(best);
+      if (Math.floor(best * STEP / 30) > before) sfx.tick();
+      if (pen) { pen.setAttribute('cx', st.pts[best].x); pen.setAttribute('cy', st.pts[best].y); }
+      else { pen = el('circle', { cx: st.pts[best].x, cy: st.pts[best].y, r: 11, class: 'pen' }, layers.gTop); }
+      if (best >= st.pts.length - 2) { S.drag = false; completeStroke(); }
+    } else if (near > TOL * 2.2 && !S.offNow) {
+      // Keluar jalur: hitung sekali per tarikan, lalu minta mengulang dari bulatan putih.
+      S.offNow = true; S.offs++; S.drag = false;
+      nudge('Ups, keluar jalur. Ikuti panahnya ya!');
+      refresh();
+    }
+  }
+  function nudge(text) { sfx.bad(); toast(text, 'bad'); }
+
+  function completeStroke() {
+    const st = S.strokes[S.si];
+    if (st.dot) { fills[S.si].setAttribute('r', DOT_R); sfx.dot(); }
+    else { setProgress(st.pts.length - 1); sfx.stroke(); }
+    S.si++; S.idx = 0;
+    if (S.si >= S.strokes.length) finishLetter(); else refresh();
+  }
+
+  async function finishLetter() {
+    S.busy = true; refresh();
+    const L = S.list[S.li];
+    const stars = S.offs <= 1 ? 3 : S.offs <= 4 ? 2 : 1;
+    S.results.push({ L, stars, color: S.color });
+    layers.gFill.classList.remove('done-glow'); void layers.gFill.getBBox(); layers.gFill.classList.add('done-glow');
+    say(L);
+    toast(pick(PRAISE), 'good');
+    $('msg').textContent = '★'.repeat(stars);
+    $('demoBtn').disabled = true;
+    $('nextBtn').textContent = S.li === S.list.length - 1 ? 'Selesai' : 'Lanjut';
+    $('nextBtn').hidden = false;
+  }
+
+  /* ---------- contoh berjalan sendiri ---------- */
+  let demoRun = 0;
+  function stopDemo() { demoRun++; S.demoing = false; if (layers) layers.gFill.querySelectorAll('.demo, .demo-pen').forEach(n => n.remove()); $('demoBtn').disabled = false; }
+  async function demo() {
+    if (S.busy) return;
+    stopDemo();
+    const run = ++demoRun; S.demoing = true; $('demoBtn').disabled = true;
+    const g = layers.gFill;
+    const ghosts = [];
+    for (const st of S.strokes) {
+      if (run !== demoRun) return;
+      if (st.dot) {
+        const c = el('circle', { cx: st.c.x, cy: st.c.y, r: 0, fill: '#b8d8f0', class: 'demo' }, g); ghosts.push(c);
+        for (let r = 0; r <= DOT_R; r += 3) { if (run !== demoRun) return; c.setAttribute('r', r); await wait(30); }
+        await wait(200); continue;
+      }
+      const p = el('path', { d: st.d, class: 'demo', 'stroke-width': W_FILL, 'stroke-dasharray': `0 ${st.len + 10}` }, g); ghosts.push(p);
+      const pp = el('circle', { r: 11, class: 'pen demo-pen' }, g);
+      const dur = reduced ? 10 : Math.max(700, st.len * 6), t0 = performance.now();
+      while (true) {
+        if (run !== demoRun) return;
+        const k = Math.min(1, (performance.now() - t0) / dur);
+        const i = Math.round(k * (st.pts.length - 1));
+        p.setAttribute('stroke-dasharray', `${st.pts[i].l} ${st.len + 10}`);
+        pp.setAttribute('cx', st.pts[i].x); pp.setAttribute('cy', st.pts[i].y);
+        if (k >= 1) break;
+        await wait(16);
+      }
+      pp.remove(); await wait(250);
+    }
+    await wait(700);
+    if (run !== demoRun) return;
+    ghosts.forEach(n => n.remove());
+    S.demoing = false; $('demoBtn').disabled = false;
+    $('msg').textContent = 'Sekarang giliranmu! Mulai dari angka 1';
+  }
+
+  /* ---------- alur ---------- */
+  function readOpts() {
+    const f = $('menuForm');
+    S.opts = { group: f.group.value, demo: f.demo.value };
+    try { localStorage.setItem('tulis-opts', JSON.stringify(S.opts)); } catch (e) {}
+  }
+  function loadOpts() {
+    try {
+      const o = JSON.parse(localStorage.getItem('tulis-opts') || 'null'); if (!o) return;
+      const f = $('menuForm');
+      ['group', 'demo'].forEach(k => { const r = [...f[k]].find(x => x.value === o[k]); if (r) r.checked = true; });
+    } catch (e) {}
+  }
+  function startRound() {
+    const BYG = Object.fromEntries(LETTERS.map(l => [l.g, l]));
+    S.list = S.opts.group === 'acak' ? shuffle(LETTERS).slice(0, 6) : GROUPS[S.opts.group].split(' ').map(g => BYG[g]);
+    S.li = 0; S.results = []; S.paused = false;
+    ['menu', 'endOv', 'pauseOv'].forEach(id => $(id).hidden = true);
+    $('hud').hidden = false; $('play').hidden = false;
+    startLetter();
+  }
+  async function startLetter() {
+    setupLetter();
+    const L = S.list[S.li];
+    await wait(300); say(L);
+    if (S.opts.demo === 'on') { await wait(700); if (S.list[S.li] === L && !S.busy) demo(); }
+  }
+  function next() {
+    stopDemo(); stopVoice();
+    S.li++;
+    if (S.li >= S.list.length) finish(); else startLetter();
+  }
+  function finish() {
+    const total = S.results.reduce((a, r) => a + r.stars, 0), avg = Math.round(total / S.results.length);
+    $('stars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${i < avg ? 'on' : ''}"><path d="${STAR_PATH}"/></svg>`).join('');
+    $('stars').setAttribute('aria-label', avg + ' bintang');
+    $('endMsg').textContent = `Kamu sudah menulis ${S.results.length} huruf hijaiyah. Ini buku tulismu:`;
+    const book = $('book'); book.innerHTML = '';
+    S.results.forEach(r => {
+      const d = document.createElement('div'); d.className = 'page';
+      const s = el('svg', { viewBox: '0 0 300 300', 'aria-hidden': 'true' }, d);
+      drawLetter(s, build(r.L), { filled: r.color });
+      const b = document.createElement('b'); b.textContent = r.L.n; d.append(b);
+      const st = document.createElement('div'); st.className = 'stars mini'; st.setAttribute('aria-label', r.stars + ' bintang');
+      st.innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${i < r.stars ? 'on' : ''}"><path d="${STAR_PATH}"/></svg>`).join('');
+      d.append(st); book.append(d);
+    });
+    $('play').hidden = true; $('hud').hidden = true; $('endOv').hidden = false;
+    sfx.win();
+  }
+  function toMenu() {
+    stopDemo(); stopVoice(); S.paused = false;
+    ['endOv', 'pauseOv', 'hud', 'play'].forEach(id => $(id).hidden = true);
+    $('menu').hidden = false;
+  }
+
+  $('menuForm').addEventListener('submit', e => { e.preventDefault(); actx(); readOpts(); startRound(); });
+  $('sayBtn').addEventListener('click', () => { actx(); say(S.list[S.li]); });
+  $('demoBtn').addEventListener('click', () => { actx(); demo(); });
+  $('resetBtn').addEventListener('click', () => { stopDemo(); setupLetter(); });
+  $('nextBtn').addEventListener('click', next);
+  $('pauseBtn').addEventListener('click', () => { S.paused = true; S.drag = false; stopDemo(); stopVoice(); $('pauseOv').hidden = false; });
+  $('resumeBtn').addEventListener('click', () => { S.paused = false; $('pauseOv').hidden = true; });
+  $('menuBtn').addEventListener('click', toMenu);
+  $('againBtn').addEventListener('click', () => { actx(); startRound(); });
+  $('toMenuBtn').addEventListener('click', toMenu);
+  $('muteBtn').addEventListener('click', () => { S.muted = !S.muted; if (S.muted) stopVoice(); drawMute(); });
+
+  // Pratinjau semua huruf untuk guru: buka index.html#semua
+  function preview() {
+    const box = document.createElement('div'); box.className = 'preview';
+    LETTERS.forEach(L => {
+      const f = document.createElement('figure');
+      const s = el('svg', { viewBox: '0 0 300 300' }, f);
+      drawLetter(s, build(L), { numbers: true, arrows: true });
+      const c = document.createElement('figcaption'); c.innerHTML = `${L.n} <span class="ar">${L.g}</span>`; f.append(c);
+      box.append(f);
+    });
+    $('stage').append(box);
+  }
+  if (location.hash === '#semua') preview();
+
+  loadOpts(); drawMute();
+  window.__tulis = { S, LETTERS, build };
+})();
+</script>
