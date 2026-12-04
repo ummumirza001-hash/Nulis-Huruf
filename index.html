@@ -194,6 +194,7 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
           <label class="chip"><input type="radio" name="group" value="g2"><span>Dal – Dhad<small>د ذ ر ز س ش ص ض</small></span></label>
           <label class="chip"><input type="radio" name="group" value="g3"><span>Tha – Qaf<small>ط ظ ع غ ف ق</small></span></label>
           <label class="chip"><input type="radio" name="group" value="g4"><span>Kaf – Ya<small>ك ل م ن و ه ء ي</small></span></label>
+          <label class="chip"><input type="radio" name="group" value="all"><span>Semua Huruf<small class="lt">29 huruf, Alif – Ya</small></span></label>
           <label class="chip"><input type="radio" name="group" value="acak"><span>Acak<small class="lt">6 huruf campur</small></span></label>
         </div>
       </fieldset>
@@ -590,7 +591,9 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
   }
   function startRound() {
     const BYG = Object.fromEntries(LETTERS.map(l => [l.g, l]));
-    S.list = S.opts.group === 'acak' ? shuffle(LETTERS).slice(0, 6) : GROUPS[S.opts.group].split(' ').map(g => BYG[g]);
+    S.list = S.opts.group === 'acak' ? shuffle(LETTERS).slice(0, 6)
+      : S.opts.group === 'all' ? LETTERS.slice()
+      : GROUPS[S.opts.group].split(' ').map(g => BYG[g]);
     S.li = 0; S.results = []; S.paused = false;
     ['menu', 'endOv', 'pauseOv'].forEach(id => $(id).hidden = true);
     $('hud').hidden = false; $('play').hidden = false;
