@@ -1,8 +1,8 @@
-# Tulis Huruf Hijaiyah
+﻿# Tulis Huruf Hijaiyah
 
 Game untuk anak PAUD/TK belajar menulis 29 huruf hijaiyah. Setiap huruf tampil sebagai jalur tebal. Anak mulai dari angka 1, lalu menarik jari (atau mouse) mengikuti panah sampai jalurnya penuh warna.
 
-**Main sekarang:** https://ummumirza001-hash.github.io/Tulis-Huruf/
+**Main sekarang:** https://ummumirza001-hash.github.io/Nulis-Huruf/
 
 ## Cara bermain
 1. Pilih kelompok huruf: Alif–Kha, Dal–Dhad, Tha–Qaf, Kaf–Ya, atau Acak (6 huruf).
@@ -19,7 +19,7 @@ Game untuk anak PAUD/TK belajar menulis 29 huruf hijaiyah. Setiap huruf tampil s
 - Tombol **Lihat Contoh** dan **Ulangi** di setiap huruf.
 - Tombol jeda dan tombol untuk mematikan suara.
 - Guru bisa melihat semua jalur huruf dan urutan goresannya di `index.html#semua`:
-  https://ummumirza001-hash.github.io/Tulis-Huruf/#semua
+  https://ummumirza001-hash.github.io/Nulis-Huruf/#semua
 
 ## Mengubah bentuk huruf
 Bentuk dan urutan goresan setiap huruf ada di daftar `LETTERS` di `index.html`:
