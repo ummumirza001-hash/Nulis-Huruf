@@ -284,7 +284,7 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
     ['م','Mim','ميم','mim',['M140 178 C122 140 156 108 188 124 C218 140 208 182 160 182 L138 182 C122 182 116 196 116 262']],
     ['ن','Nun','نون','nun',['M238 138 C244 200 212 236 156 236 C100 236 74 206 74 160',[156,126]]],
     ['و','Wau','واو','wau',['M196 176 C156 176 150 118 186 110 C222 102 236 148 222 186 C208 224 168 248 104 256']],
-    ['ه','Ha','هاء','ha',['M142 52 C204 70 250 140 230 198 C190 202 118 198 62 164','M140 58 C104 90 100 142 148 166 C170 178 194 188 216 194']],
+    ['ه','Ha','هاء','ha',['M128 50 C186 64 238 118 238 176 C238 226 206 262 166 262','M86 184 C90 224 122 256 166 262',{body:'M128 50 C100 84 84 136 86 184'},{body:'M134 60 C168 110 176 168 132 238'}]],
     ['ء','Hamzah','همزة','hamzah',['M200 108 C160 82 116 104 128 136 C140 162 184 156 204 146 L104 196']],
     ['ي','Ya','ياء','ya',['M228 100 C186 86 162 124 196 146 C234 168 220 212 158 216 C108 220 70 202 60 168',[190,262],[146,262]]]
   ].map(([g, n, a, f, s]) => ({ g, n, a, f, s }));
@@ -378,12 +378,13 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
   function build(L) {
     return L.s.map(s => {
       if (Array.isArray(s)) return { dot: true, c: { x: s[0], y: s[1] } };
+      const body = typeof s === 'object'; if (body) s = s.body;
       const p = el('path', { d: s }, measurer);
       const len = p.getTotalLength(), pts = [];
       for (let l = 0; l < len; l += STEP) { const q = p.getPointAtLength(l); pts.push({ x: q.x, y: q.y, l }); }
       const e = p.getPointAtLength(len); pts.push({ x: e.x, y: e.y, l: len });
       p.remove();
-      return { d: s, len, pts };
+      return { d: s, len, pts, body };
     });
   }
 
@@ -401,8 +402,9 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
       }
     });
     if (opts.filled) strokes.forEach(st => fillStroke(gFill, st, opts.filled, 1));
-    if (opts.numbers) strokes.forEach((st, i) => number(gTop, st, i + 1, 'later'));
-    if (opts.arrows) strokes.forEach(st => { if (!st.dot) chevrons(gTop, st, 0); });
+    const traced = strokes.filter(st => !st.body);
+    if (opts.numbers) traced.forEach((st, i) => number(gTop, st, i + 1, 'later'));
+    if (opts.arrows) traced.forEach(st => { if (!st.dot) chevrons(gTop, st, 0); });
     return { gTrack, gFill, gTop };
   }
   function fillStroke(g, st, color, frac) {
@@ -426,15 +428,17 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
   }
 
   /* ---------- papan ---------- */
-  let layers, fills = [], pen;
+  let layers, fills = [], bodyFills = [], pen;
   function setupLetter() {
     const L = S.list[S.li];
-    S.strokes = build(L); S.si = 0; S.idx = 0; S.offs = 0; S.drag = false; S.busy = false;
+    const all = build(L); S.strokes = all.filter(st => !st.body); S.si = 0; S.idx = 0; S.offs = 0; S.drag = false; S.busy = false;
     S.color = COLORS[S.li % COLORS.length];
     $('tGlyph').textContent = L.g; $('tName').textContent = L.n;
     $('count').textContent = `${S.li + 1}/${S.list.length}`;
     $('nextBtn').hidden = true; $('resetBtn').disabled = false; $('demoBtn').disabled = false;
-    layers = drawLetter(svg, S.strokes);
+    layers = drawLetter(svg, all);
+    // Bagian badan huruf yang tidak ditelusuri (misalnya sisi kiri 'ha') ikut berwarna saat huruf selesai.
+    bodyFills = all.filter(st => st.body);
     fills = S.strokes.map(st => fillStroke(layers.gFill, st, S.color, 0));
     svg.setAttribute('aria-label', 'Papan menulis huruf ' + L.n.replace('‘', ''));
     refresh();
@@ -530,6 +534,7 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
     const L = S.list[S.li];
     const stars = S.offs <= 1 ? 3 : S.offs <= 4 ? 2 : 1;
     S.results.push({ L, stars, color: S.color });
+    bodyFills.forEach(st => layers.gFill.prepend(fillStroke(layers.gFill, st, S.color, 1)));
     layers.gFill.classList.remove('done-glow'); void layers.gFill.getBBox(); layers.gFill.classList.add('done-glow');
     say(L);
     toast(pick(PRAISE), 'good');
